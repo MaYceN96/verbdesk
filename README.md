@@ -4,7 +4,7 @@
 
 让多个云端 agent 通过一张固定的动词表，共用一台 Windows 电脑的桌面、浏览器和命令行，并且每一步都带可核对的回执。
 
-> 状态：第一版（0.10.0），Windows 10/11，Python。作者自用中，接口仍可能调整。
+> 状态：0.10.1，Windows 10/11，Python。作者自用中，接口仍可能调整。
 
 ## 它是什么
 
@@ -62,6 +62,25 @@
 ## 动词
 
 73 个桌面/浏览器动词，分 14 组（读取、操作、输入、状态、窗口、通知、剪贴板、核对、会话、批处理、页面等），另有 shell 组与网关管理动词（`whoami`、`gateway_status`、`keys_*`）。完整表见 [`VERBS.md`](VERBS.md)，单一来源是 `verbs/registry.json`。运行中的旧版本可能多出 6 个，为历史遗留，见 CHANGELOG。
+
+## 作为 MCP 服务使用
+
+MCP 入口是一个 stdio 服务，只有两个工具：`dv`（执行动词）和 `dv_verbs`（动词目录）。它是薄客户端：网关跑在 Windows 电脑上，MCP 服务可以跑在 agent 那一侧。
+
+```json
+{
+  "mcpServers": {
+    "verbdesk": {
+      "command": "python",
+      "args": ["-m", "dv.entry.mcp"],
+      "cwd": "/path/to/verbdesk",
+      "env": { "DV_GATEWAY_URL": "https://your-tunnel.example", "DV_API_KEY": "<caller key>" }
+    }
+  }
+}
+```
+
+也可以用 `python tools/agent_access.py configure` 把地址和 key 存一次。没配网关时服务照样能启动、列出工具，`dv` 返回 `not_configured`。仓库附带 `Dockerfile`，用途相同。
 
 ## 快速了解
 

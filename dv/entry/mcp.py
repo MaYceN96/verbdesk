@@ -29,7 +29,7 @@ from typing import Any, Callable, IO
 from ..app import App
 
 SERVER_NAME = "desktop-verbs"
-SERVER_VERSION = "0.9.0"
+SERVER_VERSION = "0.10.1"
 PROTOCOL_FALLBACK = "2024-11-05"
 DEFAULT_TIMEOUT_S = float(os.environ.get("DV_TIMEOUT", "180"))
 
@@ -68,7 +68,10 @@ _SYNONYMS: dict[str, tuple[str, ...]] = {
 DV_TOOL = {
     "name": "dv",
     "description": (
-        "执行一个桌面动词（点击/输入/读窗口/页面操作/窗口几何…共 71 个）。"
+        "Run one Windows desktop verb (click, type, read windows, web pages, window geometry; 73 verbs). "
+        "Returns a receipt {ok, verified, verb, provider, observed, error}; ok=true with verified=false "
+        "means the action was sent but not confirmed. Look up names and args with dv_verbs. "
+        "执行一个桌面动词（点击/输入/读窗口/页面操作/窗口几何…共 73 个）。"
         "返回回执 JSON：{ok, verified, verb, provider, observed, error}。"
         "ok=true 且 verified=false 表示动作发出但没验到结果，需要自己复核。"
         "名字和参数用 dv_verbs 查，别猜。"
@@ -90,6 +93,8 @@ DV_TOOL = {
 VERBS_TOOL = {
     "name": "dv_verbs",
     "description": (
+        "Verb catalog. No args = every verb with a one-line summary; query filters by keyword "
+        "(English or Chinese); verbose=true adds params and routing. "
         "动词目录。不传参数=全部名字+一句话；query=按关键词过滤（中英文都行，"
         "如 '点' 'scroll' '窗口' 'page'）；verbose=true 带上参数表和路由。"
     ),
@@ -234,6 +239,8 @@ class Entry:
                     "capabilities": {"tools": {"listChanged": False}},
                     "serverInfo": {"name": SERVER_NAME, "version": SERVER_VERSION},
                     "instructions": (
+                        "Windows desktop verbs. Look up a name with dv_verbs, then run it with dv. "
+                        "Only use refs from your own latest snapshot/find/page_state. "
                         "桌面动词服务。先用 dv_verbs 查名字，再用 dv 执行。"
                         "ref 只能用你本会话最近一次 snapshot/find/page_state 给出的那些。"
                     ),
@@ -334,13 +341,50 @@ class Entry:
             threading.Thread(target=worker, args=(req,), daemon=True).start()
 
 
+class UnconfiguredApp:
+    """No gateway configured: the catalog still answers, every call reports not_configured.
+
+    Lets the server start anywhere (CI, Docker, MCP directories) so initialize,
+    tools/list and dv_verbs work before the user points it at a verbdesk gateway.
+    """
+
+    def __init__(self, reason: str) -> None:
+        from ..registry import load_registry
+        self.reason = reason
+        self.timeout = DEFAULT_TIMEOUT_S
+        self.registry = load_registry()
+
+    def call(self, verb: str, **_args: Any) -> dict[str, Any]:
+        return {
+            "ok": False,
+            "verified": False,
+            "verb": verb,
+            "error": {
+                "code": "not_configured",
+                "message": (
+                    "No verbdesk gateway configured. Run `python tools/agent_access.py configure` "
+                    "or set DV_GATEWAY_URL and DV_API_KEY. (" + self.reason + ")"
+                ),
+            },
+        }
+
+
 def build(config: str | None = None) -> Entry:
     from .remote import RemoteApp
     from pathlib import Path
-    from ..client import load_config, default_config_path
-    path = Path(config or os.environ.get('DV_AGENT_CONFIG') or default_config_path())
-    cfg = (json.loads(sys.stdin.buffer.readline()) if os.environ.get('DV_RELAY_AUTH') == '1'
-           else load_config(path))
+    from ..client import ClientError, load_config, default_config_path
+    if os.environ.get('DV_RELAY_AUTH') == '1':
+        cfg = json.loads(sys.stdin.buffer.readline())
+    elif os.environ.get('DV_GATEWAY_URL') and os.environ.get('DV_API_KEY'):
+        cfg = {'url': os.environ['DV_GATEWAY_URL'], 'api_key': os.environ['DV_API_KEY'],
+               'allow_http': os.environ.get('DV_ALLOW_HTTP') == '1'}
+    else:
+        path = Path(config or os.environ.get('DV_AGENT_CONFIG') or default_config_path())
+        try:
+            cfg = load_config(path)
+        except ClientError as exc:
+            sys.stderr.write(f"[dv-entry] no gateway config, catalog-only mode: {exc}\n")
+            return Entry(UnconfiguredApp(str(exc)))
     app = RemoteApp(
         cfg['url'],
         cfg.get('api_key') or cfg.get('key'),

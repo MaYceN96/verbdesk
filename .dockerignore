@@ -1,0 +1,7 @@
+.git
+panel
+tests
+fixtures
+vendor
+docs
+**/__pycache__

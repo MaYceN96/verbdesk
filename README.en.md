@@ -4,7 +4,7 @@
 
 Lets several cloud agents share one Windows PC's desktop, browser and command line through a fixed verb table, with a checkable receipt for every step.
 
-> Status: first release (0.10.0), Windows 10/11, Python. Used daily by the author; interfaces may still change.
+> Status: 0.10.1, Windows 10/11, Python. Used daily by the author; interfaces may still change.
 
 ## What it is
 
@@ -62,6 +62,25 @@ See `docs/ADR-002`, `docs/ADR-003`.
 ## Verbs
 
 73 desktop/browser verbs in 14 groups (read, act, input, state, window, notifications, clipboard, verify, session, batch, page, ...), plus a shell group and gateway admin verbs (`whoami`, `gateway_status`, `keys_*`). Full table in [`VERBS.md`](VERBS.md); the single source of truth is `verbs/registry.json`.
+
+## Use as an MCP server
+
+The MCP entry is a stdio server with two tools: `dv` (run a verb) and `dv_verbs` (the catalog). It is a thin client: the gateway runs on the Windows PC, and the MCP server can run on the agent's side.
+
+```json
+{
+  "mcpServers": {
+    "verbdesk": {
+      "command": "python",
+      "args": ["-m", "dv.entry.mcp"],
+      "cwd": "/path/to/verbdesk",
+      "env": { "DV_GATEWAY_URL": "https://your-tunnel.example", "DV_API_KEY": "<caller key>" }
+    }
+  }
+}
+```
+
+Or save the URL and key once with `python tools/agent_access.py configure`. With no gateway configured the server still starts and lists its tools; `dv` then returns `not_configured`. A `Dockerfile` is included for the same purpose.
 
 ## Where to look
 
