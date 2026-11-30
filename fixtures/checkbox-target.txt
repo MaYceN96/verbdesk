@@ -1,0 +1,3 @@
+desktop-verbs fixture
+name=checkbox-target.txt
+fingerprint=30b3d82fa7abbca8

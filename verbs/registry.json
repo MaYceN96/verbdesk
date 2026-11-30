@@ -1,0 +1,1124 @@
+{
+  "schema": 1,
+  "updated": "2026-11-11",
+  "notes": "单一来源：VERBS.md 由本文件生成（tools/gen_verbs_doc.py）。不要在别处手写动词表。",
+  "providers": {
+    "ad": {
+      "name": "agent-desktop",
+      "pinned": "1.2.0",
+      "license": "Apache-2.0",
+      "surface": "CLI / MCP（read/snapshot + 语义动作）"
+    },
+    "cua": {
+      "name": "cua-driver",
+      "pinned": "0.46.1",
+      "license": "MIT AND MPL-2.0",
+      "surface": "MCP（UIA 动作 + browser_* DOM 通道 + run_steps）"
+    },
+    "own": {
+      "name": "own",
+      "pinned": "0.0.1",
+      "license": "Apache-2.0",
+      "surface": "本项目自研实现"
+    }
+  },
+  "verbs": [
+    {
+      "id": "provider.install",
+      "group": "provider",
+      "summary": "安装并校验一个 provider 的固定版本",
+      "params": [
+        "provider",
+        "version",
+        "sha256"
+      ],
+      "returns": "ok",
+      "map": {
+        "ad": null,
+        "cua": null
+      }
+    },
+    {
+      "id": "provider.health",
+      "group": "provider",
+      "summary": "常驻进程健康检查与自愈",
+      "params": [
+        "provider"
+      ],
+      "returns": "health",
+      "map": {
+        "ad": "status",
+        "cua": "health_report"
+      }
+    },
+    {
+      "id": "provider.session",
+      "group": "provider",
+      "summary": "交互式桌面会话可见性自检（session 1 才能看到窗口）",
+      "params": [
+        "provider"
+      ],
+      "returns": "session_state",
+      "map": {
+        "ad": "status",
+        "cua": "get_session"
+      }
+    },
+    {
+      "id": "find",
+      "group": "read",
+      "summary": "按 role/name/value/文本内容搜索元素，返回 ref 列表",
+      "params": [
+        "app",
+        "role",
+        "name",
+        "value",
+        "text",
+        "limit"
+      ],
+      "returns": "refs",
+      "map": {
+        "ad": "find",
+        "cua": "get_window_state(query)"
+      }
+    },
+    {
+      "id": "get",
+      "group": "read",
+      "summary": "读单个元素的属性",
+      "params": [
+        "ref",
+        "property"
+      ],
+      "returns": "value",
+      "map": {
+        "ad": "get",
+        "cua": "get_window_state(projected)"
+      }
+    },
+    {
+      "id": "is",
+      "group": "read",
+      "summary": "状态谓词：visible/enabled/checked/focused/expanded/selected",
+      "params": [
+        "ref",
+        "state"
+      ],
+      "returns": "bool",
+      "map": {
+        "ad": "is",
+        "cua": "get_window_state(projected)"
+      }
+    },
+    {
+      "id": "snapshot",
+      "group": "read",
+      "summary": "取整窗结构树（可 interactive_only/compact/skeleton）",
+      "params": [
+        "app",
+        "window_id",
+        "max_elements",
+        "max_depth",
+        "mode"
+      ],
+      "returns": "tree",
+      "map": {
+        "ad": "snapshot",
+        "cua": "get_window_state"
+      }
+    },
+    {
+      "id": "query",
+      "group": "read",
+      "summary": "在同一棵树内做子串投影，保留祖先链",
+      "params": [
+        "app",
+        "window_id",
+        "query",
+        "max_elements",
+        "max_depth"
+      ],
+      "returns": "tree_slice",
+      "map": {
+        "ad": "find",
+        "cua": "get_window_state(query)"
+      }
+    },
+    {
+      "id": "screenshot",
+      "group": "read",
+      "summary": "窗口 PNG（可整屏）；默认落盘回 path，传 inline=true 才回 base64",
+      "params": [
+        "app",
+        "window_id",
+        "scope",
+        "screen",
+        "path",
+        "inline"
+      ],
+      "returns": "png_path",
+      "map": {
+        "ad": "screenshot",
+        "cua": null
+      }
+    },
+    {
+      "id": "zoom",
+      "group": "read",
+      "summary": "按矩形区域原生分辨率放大",
+      "params": [
+        "app",
+        "window_id",
+        "rect"
+      ],
+      "returns": "png_path",
+      "map": {
+        "ad": null,
+        "cua": "zoom"
+      },
+      "prefer": "cua"
+    },
+    {
+      "id": "click",
+      "group": "act",
+      "summary": "语义点击（ref）",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "click",
+        "cua": "click(element_token)"
+      }
+    },
+    {
+      "id": "click_at",
+      "group": "act",
+      "summary": "坐标点击（窗口本地像素）",
+      "params": [
+        "app",
+        "window_id",
+        "x",
+        "y",
+        "delivery_mode"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "mouse-click(--headed)",
+        "cua": null
+      },
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "double_click",
+      "group": "act",
+      "summary": "双击",
+      "params": [
+        "ref|xy"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "double-click(--headed)",
+        "cua": "double_click"
+      },
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "right_click",
+      "group": "act",
+      "summary": "右键（语义展开或物理）",
+      "params": [
+        "ref|xy"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "right-click",
+        "cua": "right_click"
+      }
+    },
+    {
+      "id": "hover",
+      "group": "act",
+      "summary": "悬停",
+      "params": [
+        "ref|xy"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "hover(--headed)",
+        "cua": null
+      },
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "set_value",
+      "group": "write",
+      "summary": "直接写元素值（不动光标，无头可用）",
+      "params": [
+        "ref",
+        "value"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "set-value",
+        "cua": "set_value"
+      }
+    },
+    {
+      "id": "type",
+      "group": "write",
+      "summary": "向焦点输入文本；不给 ref 就走「向焦点输入」（cua），能否回读由目标决定（读不回 → verified:false + extras.verify=unverifiable，别重发）；foreground=true 才允许前台物理输入",
+      "params": [
+        "ref",
+        "text",
+        "delay_ms",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "type(--headed)",
+        "cua": "type_text"
+      }
+    },
+    {
+      "id": "press",
+      "group": "write",
+      "summary": "按一次键组合（return / ctrl+t …）；不给 app/window_id 就是全局按键，落到当前前台窗口",
+      "params": [
+        "combo",
+        "app",
+        "pid",
+        "window_id",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "press",
+        "cua": "press_key + hotkey"
+      }
+    },
+    {
+      "id": "key_down",
+      "group": "write",
+      "summary": "按住键或修饰键",
+      "params": [
+        "key"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "key-down",
+        "cua": null
+      },
+      "note": "未打通，待重写"
+    },
+    {
+      "id": "key_up",
+      "group": "write",
+      "summary": "释放按住的键",
+      "params": [
+        "key"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "key-up",
+        "cua": null
+      },
+      "note": "未打通，待重写"
+    },
+    {
+      "id": "clear",
+      "group": "write",
+      "summary": "清空元素值",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "clear",
+        "cua": null
+      }
+    },
+    {
+      "id": "toggle",
+      "group": "state",
+      "summary": "切换复选框/开关",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "toggle",
+        "cua": "click(action=toggle)"
+      }
+    },
+    {
+      "id": "check",
+      "group": "state",
+      "summary": "设为选中（幂等）",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "check",
+        "cua": null
+      }
+    },
+    {
+      "id": "uncheck",
+      "group": "state",
+      "summary": "设为未选中（幂等）",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "uncheck",
+        "cua": null
+      }
+    },
+    {
+      "id": "expand",
+      "group": "state",
+      "summary": "展开折叠项/树节点",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "expand",
+        "cua": null
+      }
+    },
+    {
+      "id": "collapse",
+      "group": "state",
+      "summary": "折叠折叠项/树节点",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "collapse",
+        "cua": null
+      }
+    },
+    {
+      "id": "select",
+      "group": "state",
+      "summary": "在列表/下拉里选中一项",
+      "params": [
+        "ref",
+        "option"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "select",
+        "cua": "browser_select(页面内)"
+      }
+    },
+    {
+      "id": "scroll",
+      "group": "state",
+      "summary": "滚动；Windows后台针对顶层窗口，嵌套区域x/y需后台无效后显式foreground；ref不定位Windows子区域",
+      "params": [
+        "window_id",
+        "pid",
+        "x",
+        "y",
+        "direction",
+        "amount",
+        "by",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "scroll"
+      }
+    },
+    {
+      "id": "scroll_to",
+      "group": "state",
+      "summary": "滚动到元素可见",
+      "params": [
+        "ref"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "scroll-to",
+        "cua": null
+      }
+    },
+    {
+      "id": "drag",
+      "group": "drag",
+      "summary": "拖拽（元素→元素 或 坐标→坐标）",
+      "params": [
+        "from",
+        "to"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "drag(--headed)",
+        "cua": null
+      },
+      "prefer": "cua",
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "launch_app",
+      "group": "window",
+      "summary": "启动应用并返回进程/窗口",
+      "params": [
+        "app",
+        "args",
+        "activate"
+      ],
+      "returns": "process",
+      "map": {
+        "ad": "launch",
+        "cua": "launch_app"
+      }
+    },
+    {
+      "id": "close_app",
+      "group": "act",
+      "summary": "退出应用（关掉它的所有窗口，实测走 graceful）",
+      "params": [
+        "app",
+        "force"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "close-app",
+        "cua": null
+      }
+    },
+    {
+      "id": "list_apps",
+      "group": "window",
+      "summary": "列出运行中的 GUI 应用",
+      "params": [
+        "filter"
+      ],
+      "returns": "apps",
+      "map": {
+        "ad": "list-apps",
+        "cua": "list_apps"
+      }
+    },
+    {
+      "id": "list_windows",
+      "group": "window",
+      "summary": "列出可见顶层窗口",
+      "params": [
+        "app"
+      ],
+      "returns": "windows",
+      "map": {
+        "ad": "list-windows",
+        "cua": "list_windows"
+      }
+    },
+    {
+      "id": "list_displays",
+      "group": "window",
+      "summary": "列出显示器与缩放",
+      "params": [],
+      "returns": "displays",
+      "map": {
+        "ad": "list-displays",
+        "cua": null
+      }
+    },
+    {
+      "id": "focus_window",
+      "group": "window",
+      "summary": "前置窗口并确认获得焦点",
+      "params": [
+        "app",
+        "window_id"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "focus-window",
+        "cua": null
+      }
+    },
+    {
+      "id": "move_window",
+      "group": "window",
+      "summary": "移动窗口",
+      "params": [
+        "app",
+        "x",
+        "y"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "move-window",
+        "cua": "set_window_frame"
+      }
+    },
+    {
+      "id": "resize_window",
+      "group": "window",
+      "summary": "调整窗口尺寸",
+      "params": [
+        "app",
+        "w",
+        "h"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "resize-window",
+        "cua": "set_window_frame"
+      }
+    },
+    {
+      "id": "minimize",
+      "group": "window",
+      "summary": "最小化",
+      "params": [
+        "app"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "minimize",
+        "cua": null
+      }
+    },
+    {
+      "id": "maximize",
+      "group": "window",
+      "summary": "最大化",
+      "params": [
+        "app"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "maximize",
+        "cua": null
+      }
+    },
+    {
+      "id": "restore",
+      "group": "window",
+      "summary": "还原最小化/最大化",
+      "params": [
+        "app"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "restore",
+        "cua": null
+      }
+    },
+    {
+      "id": "open_system_surface",
+      "group": "window",
+      "summary": "打开系统壳层（开始菜单/任务栏等）",
+      "params": [
+        "surface"
+      ],
+      "returns": "window",
+      "map": {
+        "ad": "open-system-surface",
+        "cua": null
+      },
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "list_surfaces",
+      "group": "window",
+      "summary": "列出一个应用的可用无障碍表面（window/menu/sheet）",
+      "params": [
+        "app"
+      ],
+      "returns": "surfaces",
+      "map": {
+        "ad": "list-surfaces",
+        "cua": null
+      }
+    },
+    {
+      "id": "list_notifications",
+      "group": "notify",
+      "summary": "列出通知中心的通知",
+      "params": [
+        "app",
+        "text",
+        "limit",
+        "foreground"
+      ],
+      "returns": "notifications",
+      "map": {
+        "ad": "list-notifications",
+        "cua": null
+      }
+    },
+    {
+      "id": "dismiss_notification",
+      "group": "notify",
+      "summary": "按索引关闭一条通知",
+      "params": [
+        "index",
+        "expected_title",
+        "expected_app",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "dismiss-notification",
+        "cua": null
+      }
+    },
+    {
+      "id": "dismiss_all_notifications",
+      "group": "notify",
+      "summary": "关闭全部通知",
+      "params": [
+        "app",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "dismiss-all-notifications",
+        "cua": null
+      }
+    },
+    {
+      "id": "notification_action",
+      "group": "notify",
+      "summary": "点击通知上的动作按钮",
+      "params": [
+        "index",
+        "action",
+        "expected_title",
+        "expected_app",
+        "foreground"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "notification-action",
+        "cua": null
+      }
+    },
+    {
+      "id": "clipboard_get",
+      "group": "clipboard",
+      "summary": "读剪贴板（文本/图片/文件）",
+      "params": [
+        "type"
+      ],
+      "returns": "content",
+      "map": {
+        "ad": "clipboard-get(文本)",
+        "cua": "clipboard_read"
+      }
+    },
+    {
+      "id": "clipboard_set",
+      "group": "clipboard",
+      "summary": "写剪贴板（文本/图片/文件）",
+      "params": [
+        "type",
+        "value"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": "clipboard-set(文本)",
+        "cua": "clipboard_write"
+      }
+    },
+    {
+      "id": "clipboard_clear",
+      "group": "clipboard",
+      "summary": "清空剪贴板",
+      "params": [],
+      "returns": "receipt",
+      "map": {
+        "ad": "clipboard-clear",
+        "cua": null
+      }
+    },
+    {
+      "id": "wait",
+      "group": "verify",
+      "summary": "等待：时间 / 文本出现 / 元素出现 / 窗口出现",
+      "params": [
+        "window|text|element",
+        "timeout_ms"
+      ],
+      "returns": "matched",
+      "map": {
+        "ad": "wait / --wait-for",
+        "cua": null
+      }
+    },
+    {
+      "id": "paste_text",
+      "group": "write",
+      "summary": "剪贴板 + 物理 ctrl+v 粘贴（中文不掉字）；会覆盖剪贴板，粘贴本身不可回读，带 contains 才走 OCR 确认",
+      "params": [
+        "text",
+        "window_id",
+        "app",
+        "click_at",
+        "contains",
+        "verify",
+        "lang"
+      ],
+      "returns": "receipt",
+      "map": {
+        "own": "clipboard_set + click_at + press ctrl+v(foreground)"
+      },
+      "note": "需要 headed（前台物理输入）"
+    },
+    {
+      "id": "read_text",
+      "group": "verify",
+      "summary": "截图 + OCR 回文本（本地 Tesseract）；给没有无障碍树的目标（微信这类 Qt 应用）用，可带 contains 做断言",
+      "params": [
+        "window_id",
+        "app",
+        "screen",
+        "region",
+        "lang",
+        "psm",
+        "contains",
+        "keep"
+      ],
+      "returns": "receipt",
+      "map": {
+        "own": "screenshot + tesseract"
+      }
+    },
+    {
+      "id": "verify_state",
+      "group": "verify",
+      "summary": "确定性谓词校验（含稳定采样）",
+      "params": [
+        "expect",
+        "timeout_ms",
+        "stable_samples"
+      ],
+      "returns": "verified",
+      "map": {
+        "ad": null,
+        "cua": "verify_state"
+      }
+    },
+    {
+      "id": "session_start",
+      "group": "session",
+      "summary": "开始一个动作会话（可带光标/录制选项）",
+      "params": [
+        "name",
+        "no_trace",
+        "cursor"
+      ],
+      "returns": "session_id",
+      "map": {
+        "ad": "session start",
+        "cua": null
+      }
+    },
+    {
+      "id": "session_end",
+      "group": "session",
+      "summary": "结束会话并收尾",
+      "params": [
+        "session_id"
+      ],
+      "returns": "ok",
+      "map": {
+        "ad": "session end",
+        "cua": null
+      }
+    },
+    {
+      "id": "cursor_overlay",
+      "group": "session",
+      "summary": "配置展示用光标（主题/动效/可见性）",
+      "params": [
+        "session_id",
+        "label",
+        "fill",
+        "enable"
+      ],
+      "returns": "ok",
+      "map": {
+        "ad": "cursor-overlay",
+        "cua": null
+      }
+    },
+    {
+      "id": "trace_export",
+      "group": "session",
+      "summary": "导出会话轨迹时间线",
+      "params": [
+        "session_id",
+        "path",
+        "limit"
+      ],
+      "returns": "path",
+      "map": {
+        "ad": "trace",
+        "cua": null
+      }
+    },
+    {
+      "id": "batch",
+      "group": "batch",
+      "summary": "一次调用执行多步（步间可带等待），返回每步状态与是否继续",
+      "params": [
+        "steps",
+        "stop_on_error",
+        "timeout_ms",
+        "observe",
+        "delay_ms"
+      ],
+      "returns": "receipts + diff",
+      "map": {
+        "ad": "batch",
+        "cua": "run_steps"
+      }
+    },
+    {
+      "id": "batch_script",
+      "group": "batch",
+      "summary": "用脚本表达带逻辑的多步（循环/条件/重试）",
+      "params": [
+        "script"
+      ],
+      "returns": "result",
+      "map": {
+        "ad": null,
+        "cua": "run_script"
+      }
+    },
+    {
+      "id": "status",
+      "group": "meta",
+      "summary": "驱动/桥健康与平台信息",
+      "params": [
+        "provider"
+      ],
+      "returns": "status",
+      "map": {
+        "ad": "status",
+        "cua": null
+      }
+    },
+    {
+      "id": "permissions",
+      "group": "meta",
+      "summary": "权限状态（无障碍/截屏/自动化）",
+      "params": [
+        "provider"
+      ],
+      "returns": "permissions",
+      "map": {
+        "ad": "permissions",
+        "cua": null
+      }
+    },
+    {
+      "id": "skills",
+      "group": "meta",
+      "summary": "驱动自带的使用指南（按主题）",
+      "params": [
+        "topic"
+      ],
+      "returns": "text",
+      "map": {
+        "ad": "skills",
+        "cua": null
+      }
+    },
+    {
+      "id": "page_prepare",
+      "group": "page",
+      "summary": "把页面动词附着一个浏览器；strategy 须为 {\"kind\": existing_profile|isolated_new|isolated_named}（existing_profile 还要精确 window_id）",
+      "params": [
+        "allow_launch",
+        "profile",
+        "strategy",
+        "pid",
+        "window_id",
+        "delivery_mode"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_prepare"
+      }
+    },
+    {
+      "id": "page_state",
+      "group": "page",
+      "summary": "读页面结构与 tab 绑定",
+      "params": [
+        "pid",
+        "window_id",
+        "target_id",
+        "tab_id",
+        "query",
+        "snapshot_format",
+        "scope_ref",
+        "include_screenshot"
+      ],
+      "returns": "page_state",
+      "map": {
+        "ad": null,
+        "cua": "get_browser_state"
+      }
+    },
+    {
+      "id": "page_navigate",
+      "group": "page",
+      "summary": "导航一个已绑定 tab",
+      "params": [
+        "target_id",
+        "tab_id",
+        "url"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_navigate"
+      }
+    },
+    {
+      "id": "page_click",
+      "group": "page",
+      "summary": "按 DOM ref 点击页面元素",
+      "params": [
+        "target_id",
+        "tab_id",
+        "ref",
+        "x",
+        "y",
+        "delivery_mode",
+        "input_route"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_click"
+      }
+    },
+    {
+      "id": "page_click_at",
+      "group": "page",
+      "summary": "按视口坐标点击",
+      "params": [
+        "target_id",
+        "tab_id",
+        "x",
+        "y",
+        "delivery_mode",
+        "input_route"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_click(x,y)"
+      },
+      "prefer": "cua"
+    },
+    {
+      "id": "page_type",
+      "group": "page",
+      "summary": "向页面输入文本",
+      "params": [
+        "target_id",
+        "tab_id",
+        "ref",
+        "text",
+        "mode",
+        "replace"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_type"
+      }
+    },
+    {
+      "id": "page_select",
+      "group": "page",
+      "summary": "选择原生 <select> 选项",
+      "params": [
+        "target_id",
+        "tab_id",
+        "ref",
+        "value",
+        "label"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_select"
+      }
+    },
+    {
+      "id": "page_upload",
+      "group": "page",
+      "summary": "把本地文件塞进 <input type=file>",
+      "params": [
+        "target_id",
+        "tab_id",
+        "ref",
+        "paths"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_set_input_files"
+      }
+    },
+    {
+      "id": "page_pointer",
+      "group": "page",
+      "summary": "页面内 hover/右键/双击/滚轮/拖拽",
+      "params": [
+        "target_id",
+        "tab_id",
+        "action",
+        "x",
+        "y",
+        "to_x",
+        "to_y",
+        "ref",
+        "destination_ref",
+        "delta_x",
+        "delta_y"
+      ],
+      "returns": "receipt",
+      "map": {
+        "ad": null,
+        "cua": "browser_pointer"
+      }
+    },
+    {
+      "id": "page_dialog",
+      "group": "page",
+      "summary": "处理 alert/confirm/prompt/beforeunload",
+      "params": [
+        "target_id",
+        "tab_id",
+        "action",
+        "dialog_id",
+        "prompt_text"
+      ],
+      "returns": "dialog_result",
+      "map": {
+        "ad": null,
+        "cua": "browser_dialog"
+      }
+    }
+  ]
+}

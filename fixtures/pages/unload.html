@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>dv-page-unload</title>
+</head>
+<body style="font:15px/1.6 system-ui;padding:24px">
+  <h1>beforeunload 靶子</h1>
+  <p>离开这个页面会弹出浏览器自带的确认框（page_dialog 要能处理它，不卡死）。</p>
+  <p><a id="back" href="/index.html">回首页</a></p>
+  <script>
+    window.addEventListener('beforeunload', function (e) {
+      e.preventDefault();
+      e.returnValue = '真的要离开吗？';
+      return e.returnValue;
+    });
+  </script>
+</body>
+</html>

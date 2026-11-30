@@ -1,0 +1,3 @@
+desktop-verbs fixture
+name=drag-me.txt
+fingerprint=c46d3fe848254adc

@@ -1,0 +1,25 @@
+# provider 二进制（由 tools/fetch_vendor.py 拉取）
+vendor/bin/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# 测试产物
+out/
+tests/artifacts/
+*.png
+!docs/**/*.png
+
+# 本地覆盖
+config.local.*
+*.local.yaml
+
+# 运行时状态（pid、探针日志、能力清单草稿）
+.state/
+
+# 本机产物与私有配置（发布整理 2026-11-29）
+reports/
+config.json

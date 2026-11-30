@@ -1,0 +1,11 @@
+{
+  "background": "#0F141C",
+  "surface": "#171E29",
+  "text": "#F3EDE2",
+  "accent": "#E09F3E",
+  "active": "#E09F3E",
+  "inactive": "#64748B",
+  "fontName": "Microsoft YaHei UI",
+  "cornerRadiusDp": 14,
+  "decorations": ["seal"]
+}

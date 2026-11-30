@@ -1,0 +1,39 @@
+{
+  "_说明": "复制成 config.json 后按需改。路径相对仓库根目录。cua.socket 必须带四个反斜杠前缀（实测）。",
+  "providers": {
+    "ad": {
+      "enabled": true,
+      "exe": "vendor/bin/ad/agent-desktop-win32-x64.exe",
+      "headed": false,
+      "timeout_s": 60
+    },
+    "cua": {
+      "enabled": true,
+      "exe": "vendor/bin/cua/cua-driver.exe",
+      "socket": "\\\\.\\pipe\\dv-cua",
+      "timeout_s": 90,
+      "permission_mode": "standard",
+      "dangerously_bypass_approvals": false,
+      "grants": [
+        "existing-profile"
+      ]
+    }
+  },
+  "routing": {
+    "order": [
+      "ad",
+      "cua"
+    ]
+  },
+  "retry": {
+    "max_attempts": 2,
+    "on": [
+      "stale_ref",
+      "needs_foreground"
+    ]
+  },
+  "safety": {
+    "deny_act_verbs": false,
+    "allow_write_verbs": false
+  }
+}

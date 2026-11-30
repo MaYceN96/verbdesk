@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh">
+<head>
+  <meta charset="utf-8">
+  <title>dv-page-fixture</title>
+  <style>
+    body { font: 15px/1.6 system-ui, sans-serif; padding: 24px; max-width: 720px; }
+    section { border: 1px solid #ddd; border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+    .tip { display: none; color: #a33; margin-top: 6px; }
+    .hoverbox:hover .tip { display: block; }
+  </style>
+</head>
+<body>
+<h1>dv-page-fixture</h1>
+
+<section>
+  <label>标题：<input id="title" name="title" type="text" placeholder="在这里输入标题"></label>
+  <button id="submit" type="button" onclick="document.getElementById('out').textContent='已提交：'+document.getElementById('title').value">提交</button>
+  <p>输出：<span id="out">（空）</span></p>
+</section>
+
+<section>
+  <label>语言：
+    <select id="lang" name="lang">
+      <option value="zh">中文</option>
+      <option value="en">English</option>
+      <option value="ja">日本語</option>
+    </select>
+  </label>
+  <p>当前语言：<span id="lang-out">中文</span></p>
+</section>
+
+<section>
+  <button id="toggle-panel" type="button"
+          onclick="var p=document.getElementById('panel'); p.hidden=!p.hidden;">展开/收起面板</button>
+  <div id="panel" hidden>面板内容：这是被点开才出现的东西。</div>
+</section>
+
+<section class="hoverbox">
+  <button id="hover-target" type="button">把鼠标放在这行文字上</button>
+  <div class="tip">悬停提示：你 hover 到了</div>
+</section>
+
+<section>
+  <button id="dbl-target" type="button" ondblclick="document.getElementById('dbl-out').textContent='已双击'">双击这行</button>
+  <p>双击结果：<span id="dbl-out">（未双击）</span></p>
+</section>
+
+<section>
+  <label>上传：<input id="upload" name="upload" type="file"></label>
+  <p>已选文件：<span id="upload-out">（无）</span></p>
+</section>
+
+<section>
+  <a id="download" href="/clip-target.png" download="dv-download.png">下载一张 32×32 的图片</a>
+</section>
+
+<section>
+  <a id="to-unload" href="/unload.html">去一个带 beforeunload 的页面</a>
+</section>
+
+<script>
+  document.getElementById('lang').addEventListener('change', function () {
+    document.getElementById('lang-out').textContent = this.options[this.selectedIndex].textContent;
+  });
+  document.getElementById('upload').addEventListener('change', function () {
+    document.getElementById('upload-out').textContent =
+      this.files.length ? this.files[0].name : '（无）';
+  });
+</script>
+</body>
+</html>

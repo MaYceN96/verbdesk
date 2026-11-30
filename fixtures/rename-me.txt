@@ -1,0 +1,3 @@
+desktop-verbs fixture
+name=rename-me.txt
+fingerprint=fc24a8605a5c5786

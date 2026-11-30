@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "purpose": "provider 基线：版本 + 来源 + 每个文件的 SHA256。升级/降级只改这里，然后重跑 tools/fetch_vendor.py",
+  "note": "二进制不进 git（见 .gitignore）。sha256 由 tools/fetch_vendor.py --manifest 从本地文件回填。",
+  "providers": {
+    "ad": {
+      "name": "agent-desktop",
+      "version": "1.2.0",
+      "license": "Apache-2.0",
+      "source": {
+        "kind": "tgz",
+        "url": "https://registry.npmjs.org/agent-desktop/-/agent-desktop-1.2.0.tgz",
+        "homepage": "https://github.com/vercel-labs/agent-desktop"
+      },
+      "files": [
+        {
+          "name": "agent-desktop-win32-x64.exe",
+          "member": "package/bin/agent-desktop-win32-x64.exe",
+          "sha256": "d274667031322e50b9c2b1ab81c2ca46835d52cc932769a5c34bd4d481fd94c3",
+          "size": 3827200
+        }
+      ]
+    },
+    "cua": {
+      "name": "cua-driver",
+      "version": "0.46.1",
+      "license": "MIT AND MPL-2.0",
+      "source": {
+        "kind": "zip",
+        "url": "https://github.com/trycua/cua/releases/download/cua-driver-rs-v0.46.1/cua-driver-rs-0.46.1-windows-x86_64-binary.zip",
+        "homepage": "https://github.com/trycua/cua"
+      },
+      "files": [
+        {
+          "name": "cua-driver.exe",
+          "member": "cua-driver.exe",
+          "sha256": "bb986c06a3e2b2b1619b8e2116bc8af5fa438bc11744758eca43cfa60e5d6248",
+          "size": 38534992
+        },
+        {
+          "name": "cua-driver-uia.exe",
+          "member": "cua-driver-uia.exe",
+          "sha256": "4e8c4c86a1e76a9c507f000df8985f758addb56f30882b7f2e26aac2d2bc684d",
+          "size": 24928080
+        },
+        {
+          "name": "cua_driver_sdk.dll",
+          "member": "cua_driver_sdk.dll",
+          "sha256": "0e96d26c83e6a956d177ca5de49fdd729df6c8a6b8210adce8b55c373a38c2b0",
+          "size": 30262608,
+          "license_note": "MIT"
+        },
+        {
+          "name": "cua-cursor-theme.exe",
+          "member": "cua-cursor-theme.exe",
+          "sha256": "aaef8931add0b546dc24b43a6296dfc0cafd4c77be8c644511ce6a479a58df4d",
+          "size": 2982736
+        },
+        {
+          "name": "cua_driver_node_runtime.node",
+          "member": "cua_driver_node_runtime.node",
+          "sha256": "8aa2f40c91b6caebf3504e2a888734225c0b4d483384b4d47437a968aa12c91b",
+          "size": 637776,
+          "license_note": "MPL-2.0：不得修改，见 THIRD_PARTY_NOTICES.md"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,3 @@
+desktop-verbs fixture
+name=scroll-anchor.txt
+fingerprint=07fb366357517b86
