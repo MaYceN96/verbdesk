@@ -2,6 +2,8 @@
 
 [中文](README.md) | English
 
+[![MaYceN96/verbdesk MCP server](https://glama.ai/mcp/servers/MaYceN96/verbdesk/badges/score.svg)](https://glama.ai/mcp/servers/MaYceN96/verbdesk)
+
 Lets several cloud agents share one Windows PC's desktop, browser and command line through a fixed verb table, with a checkable receipt for every step.
 
 > Status: 0.10.1, Windows 10/11, Python. Used daily by the author; interfaces may still change.
