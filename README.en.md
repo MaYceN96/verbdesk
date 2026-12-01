@@ -8,7 +8,20 @@ Lets several cloud agents share one Windows PC's desktop, browser and command li
 
 > Status: 0.10.1, Windows 10/11, Python. Used daily by the author; interfaces may still change.
 >
-> The author uses it every day to let cloud agents such as Muse work on their own Windows PC.
+> The author uses it every day to let cloud agents such as Muse and Hark work on their own Windows PC.
+
+## How it differs from single-agent bridges
+
+Most "let my cloud agent use my PC" projects are a bridge for one agent: one tunnel or SSH session, one key, and whoever holds it can do anything. That is fine for one agent. verbdesk is for when several agents share the same PC:
+
+| | Single-agent bridge | verbdesk |
+|---|---|---|
+| Agents | one | several, each its own caller |
+| Keys | one shared key | one key per agent, revocable on its own |
+| Permissions | all or nothing | `gui` / `shell` / `shell:elevated` per key |
+| Shared desktop | agents fight over mouse and keyboard | requests are queued |
+| Admin commands | run in the same process | separate elevation broker, owner confirms on the PC |
+| Did it work? | "command sent" | receipt with `verified` and evidence |
 
 ## What it is
 

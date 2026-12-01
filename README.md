@@ -8,7 +8,20 @@
 
 > 状态：0.10.1，Windows 10/11，Python。作者自用中，接口仍可能调整。
 >
-> 作者日常让 Muse 等云端 agent 通过它操作自己的 Windows 电脑。
+> 作者日常让 Muse、Hark 等云端 agent 通过它操作自己的 Windows 电脑。
+
+## 和单 agent 桥接方案有什么不同
+
+很多"让云端 agent 用我电脑"的项目是给一个 agent 用的桥：一条隧道或一个 SSH，一把 key，谁拿到谁就什么都能做。一个 agent 时这样够用。verbdesk 解决的是几个 agent 共用同一台电脑：
+
+| | 单 agent 桥接 | verbdesk |
+|---|---|---|
+| agent 数量 | 一个 | 多个，各自是独立 caller |
+| key | 共用一把 | 每个 agent 一把，可单独吊销 |
+| 权限 | 全有或全无 | 每把 key 分 `gui` / `shell` / `shell:elevated` |
+| 共用桌面 | 互相抢鼠标键盘 | 请求排队执行 |
+| 管理员命令 | 在同一进程里跑 | 独立提权 broker，主人在本机确认 |
+| 办成没有 | 只知道"发出去了" | 回执带 `verified` 和证据 |
 
 ## 它是什么
 
